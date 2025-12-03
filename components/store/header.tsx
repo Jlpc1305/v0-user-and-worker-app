@@ -3,10 +3,8 @@
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { ShoppingCart, Zap, User, LogOut } from "lucide-react"
+import { ShoppingCart, Zap, User, Home } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
-import { createClient } from "@/lib/supabase/client"
-import { useRouter } from "next/navigation"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 
 interface StoreHeaderProps {
@@ -15,13 +13,6 @@ interface StoreHeaderProps {
 
 export function StoreHeader({ userName }: StoreHeaderProps) {
   const { itemCount } = useCart()
-  const router = useRouter()
-
-  const handleLogout = async () => {
-    const supabase = createClient()
-    await supabase.auth.signOut()
-    router.push("/")
-  }
 
   return (
     <header className="sticky top-0 z-50 bg-card border-b border-border">
@@ -52,6 +43,13 @@ export function StoreHeader({ userName }: StoreHeaderProps) {
             </Button>
           </Link>
 
+          <Button asChild variant="outline" size="sm">
+            <Link href="/">
+              <Home className="h-4 w-4 mr-2" />
+              Inicio
+            </Link>
+          </Button>
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon">
@@ -59,14 +57,13 @@ export function StoreHeader({ userName }: StoreHeaderProps) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              {userName && (
-                <DropdownMenuItem disabled className="text-muted-foreground">
-                  {userName}
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem onClick={handleLogout} className="text-destructive cursor-pointer">
-                <LogOut className="h-4 w-4 mr-2" />
-                Cerrar Sesión
+              <DropdownMenuItem disabled className="text-muted-foreground">
+                {userName || "Cliente"}
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/" className="cursor-pointer">
+                  Cambiar de Rol
+                </Link>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

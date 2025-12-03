@@ -1,41 +1,25 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { createClient } from "@/lib/supabase/client"
+import { useState, useMemo } from "react"
+import { mockProducts } from "@/lib/mock-data"
 import { ProductCard } from "@/components/store/product-card"
 import { CategoryFilter } from "@/components/store/category-filter"
 import { Input } from "@/components/ui/input"
-import { Search, Loader2 } from "lucide-react"
-import type { Product } from "@/lib/types"
+import { Search } from "lucide-react"
 
 export default function StorePage() {
-  const [products, setProducts] = useState<Product[]>([])
-  const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState("")
   const [category, setCategory] = useState<string | null>(null)
 
-  useEffect(() => {
-    const fetchProducts = async () => {
-      const supabase = createClient()
-      let query = supabase.from("products").select("*").order("created_at", { ascending: false })
-
-      if (category) {
-        query = query.eq("category", category)
-      }
-
-      const { data } = await query
-      setProducts(data || [])
-      setLoading(false)
-    }
-
-    fetchProducts()
-  }, [category])
-
-  const filteredProducts = products.filter(
-    (product) =>
-      product.name.toLowerCase().includes(search.toLowerCase()) ||
-      product.description?.toLowerCase().includes(search.toLowerCase()),
-  )
+  const filteredProducts = useMemo(() => {
+    return mockProducts.filter((product) => {
+      const matchesSearch =
+        product.name.toLowerCase().includes(search.toLowerCase()) ||
+        product.description?.toLowerCase().includes(search.toLowerCase())
+      const matchesCategory = !category || product.category === category
+      return matchesSearch && matchesCategory
+    })
+  }, [search, category])
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -62,11 +46,7 @@ export default function StorePage() {
       </div>
 
       {/* Products Grid */}
-      {loading ? (
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        </div>
-      ) : filteredProducts.length === 0 ? (
+      {filteredProducts.length === 0 ? (
         <div className="text-center py-20">
           <p className="text-muted-foreground text-lg">No se encontraron productos</p>
         </div>

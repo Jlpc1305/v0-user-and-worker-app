@@ -2,10 +2,9 @@
 
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { Zap, User, LogOut, Package, Clock } from "lucide-react"
+import { Zap, Package, Clock, Home } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useRouter, usePathname } from "next/navigation"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 
 interface WorkerHeaderProps {
   userName?: string | null
@@ -54,24 +53,12 @@ export function WorkerHeader({ userName }: WorkerHeaderProps) {
         </nav>
 
         <div className="flex items-center gap-4">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon">
-                <User className="h-5 w-5" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {userName && (
-                <DropdownMenuItem disabled className="text-muted-foreground">
-                  {userName}
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem onClick={handleLogout} className="text-destructive cursor-pointer">
-                <LogOut className="h-4 w-4 mr-2" />
-                Cerrar Sesión
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/">
+              <Home className="h-4 w-4 mr-2" />
+              Inicio
+            </Link>
+          </Button>
         </div>
       </div>
     </header>

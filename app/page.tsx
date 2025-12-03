@@ -1,27 +1,9 @@
-import { redirect } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { ShoppingBag, Truck, Zap, Play } from "lucide-react"
 
-export default async function HomePage() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  if (user) {
-    // Obtener el rol del usuario
-    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
-
-    if (profile?.role === "worker") {
-      redirect("/worker")
-    } else {
-      redirect("/store")
-    }
-  }
-
+export default function HomePage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
@@ -31,13 +13,13 @@ export default async function HomePage() {
             <Zap className="h-10 w-10 text-primary-foreground" />
             <h1 className="text-4xl font-bold text-primary-foreground">ElectroShop</h1>
           </div>
-          <p className="text-xl text-primary-foreground/90 mb-8 max-w-2xl mx-auto">
+          <p className="text-xl text-primary-foreground/90 mb-8 max-w-2xl mx-auto text-balance">
             La mejor tienda de productos electrónicos. Encuentra smartphones, laptops, auriculares y mucho más a los
             mejores precios.
           </p>
-          <div className="flex gap-4 justify-center">
+          <div className="flex gap-4 justify-center flex-wrap">
             <Button asChild size="lg" variant="secondary">
-              <Link href="/auth/login">Iniciar Sesión</Link>
+              <Link href="/store">Entrar como Cliente</Link>
             </Button>
             <Button
               asChild
@@ -45,7 +27,7 @@ export default async function HomePage() {
               variant="outline"
               className="bg-transparent border-primary-foreground text-primary-foreground hover:bg-primary-foreground/10"
             >
-              <Link href="/auth/sign-up">Crear Cuenta</Link>
+              <Link href="/worker">Entrar como Trabajador</Link>
             </Button>
           </div>
         </div>
@@ -94,15 +76,9 @@ export default async function HomePage() {
                   Explora nuestro catálogo, agrega productos al carrito y realiza tus pedidos.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-3">
+              <CardContent>
                 <Button asChild className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
-                  <Link href="/auth/sign-up?role=customer">Registrarme como Cliente</Link>
-                </Button>
-                <Button asChild variant="outline" className="w-full bg-transparent">
-                  <Link href="/demo/store">
-                    <Play className="h-4 w-4 mr-2" />
-                    Probar Demo Cliente
-                  </Link>
+                  <Link href="/store">Ir a la Tienda</Link>
                 </Button>
               </CardContent>
             </Card>
@@ -116,22 +92,40 @@ export default async function HomePage() {
                   Gestiona los pedidos asignados, actualiza estados y completa entregas.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-3">
-                <Button
-                  asChild
-                  variant="outline"
-                  className="w-full border-accent text-accent hover:bg-accent hover:text-accent-foreground bg-transparent"
-                >
-                  <Link href="/auth/sign-up?role=worker">Registrarme como Trabajador</Link>
-                </Button>
-                <Button asChild variant="outline" className="w-full bg-transparent">
-                  <Link href="/demo/worker">
-                    <Play className="h-4 w-4 mr-2" />
-                    Probar Demo Trabajador
-                  </Link>
+              <CardContent>
+                <Button asChild className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
+                  <Link href="/worker">Panel de Trabajador</Link>
                 </Button>
               </CardContent>
             </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* Demo Section */}
+      <section className="py-16 container mx-auto px-4">
+        <div className="max-w-2xl mx-auto text-center">
+          <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full mb-6">
+            <Play className="h-4 w-4" />
+            <span className="font-medium">Modo Demo</span>
+          </div>
+          <h2 className="text-3xl font-bold mb-4 text-foreground">Prueba sin registrarte</h2>
+          <p className="text-muted-foreground mb-8">
+            Explora la aplicación completa con datos de ejemplo. Perfecto para ver cómo funciona el sistema.
+          </p>
+          <div className="flex gap-4 justify-center flex-wrap">
+            <Button asChild size="lg" variant="outline" className="gap-2 bg-transparent">
+              <Link href="/demo/store">
+                <ShoppingBag className="h-5 w-5" />
+                Demo Tienda
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="gap-2 bg-transparent">
+              <Link href="/demo/worker">
+                <Truck className="h-5 w-5" />
+                Demo Trabajador
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

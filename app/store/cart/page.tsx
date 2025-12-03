@@ -5,62 +5,38 @@ import { CartItem } from "@/components/store/cart-item"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { ShoppingBag, ArrowLeft, Loader2 } from "lucide-react"
+import { ShoppingBag, ArrowLeft, CheckCircle } from "lucide-react"
 import Link from "next/link"
-import { createClient } from "@/lib/supabase/client"
-import { useRouter } from "next/navigation"
 import { useState } from "react"
 
 export default function CartPage() {
   const { items, total, clearCart } = useCart()
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const router = useRouter()
+  const [orderPlaced, setOrderPlaced] = useState(false)
 
-  const handleCheckout = async () => {
+  const handleCheckout = () => {
     if (items.length === 0) return
+    setOrderPlaced(true)
+    clearCart()
+  }
 
-    setIsSubmitting(true)
-    const supabase = createClient()
-
-    try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
-      if (!user) throw new Error("No autenticado")
-
-      // Crear el pedido
-      const { data: order, error: orderError } = await supabase
-        .from("orders")
-        .insert({
-          customer_id: user.id,
-          total: total,
-          status: "pending",
-        })
-        .select()
-        .single()
-
-      if (orderError) throw orderError
-
-      // Crear los items del pedido
-      const orderItems = items.map((item) => ({
-        order_id: order.id,
-        product_id: item.product.id,
-        quantity: item.quantity,
-        price: item.product.price,
-      }))
-
-      const { error: itemsError } = await supabase.from("order_items").insert(orderItems)
-
-      if (itemsError) throw itemsError
-
-      clearCart()
-      router.push("/store/orders?success=true")
-    } catch (error) {
-      console.error("Error al crear pedido:", error)
-      alert("Error al procesar el pedido. Intenta de nuevo.")
-    } finally {
-      setIsSubmitting(false)
-    }
+  if (orderPlaced) {
+    return (
+      <div className="container mx-auto px-4 py-16 text-center">
+        <CheckCircle className="h-24 w-24 mx-auto text-success mb-6" />
+        <h1 className="text-2xl font-bold text-foreground mb-2">¡Pedido Realizado!</h1>
+        <p className="text-muted-foreground mb-6">
+          Tu pedido ha sido procesado correctamente. En una aplicación real, recibirías una confirmación por email.
+        </p>
+        <div className="flex gap-4 justify-center">
+          <Button asChild className="bg-primary text-primary-foreground">
+            <Link href="/store">Seguir Comprando</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/store/orders">Ver Mis Pedidos</Link>
+          </Button>
+        </div>
+      </div>
+    )
   }
 
   if (items.length === 0) {
@@ -131,19 +107,8 @@ export default function CartPage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button
-                onClick={handleCheckout}
-                disabled={isSubmitting}
-                className="w-full bg-primary text-primary-foreground"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Procesando...
-                  </>
-                ) : (
-                  "Confirmar Pedido"
-                )}
+              <Button onClick={handleCheckout} className="w-full bg-primary text-primary-foreground">
+                Confirmar Pedido
               </Button>
             </CardFooter>
           </Card>

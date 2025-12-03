@@ -11,10 +11,9 @@ import { useState } from "react"
 
 interface ProductCardProps {
   product: Product
-  isDemo?: boolean
 }
 
-export function ProductCard({ product, isDemo }: ProductCardProps) {
+export function ProductCard({ product }: ProductCardProps) {
   const { addItem, items } = useCart()
   const [added, setAdded] = useState(false)
 
@@ -71,7 +70,7 @@ export function ProductCard({ product, isDemo }: ProductCardProps) {
       <CardFooter className="p-4 pt-0">
         <Button
           onClick={handleAddToCart}
-          disabled={product.stock === 0 || isDemo}
+          disabled={product.stock === 0}
           className={`w-full transition-all ${
             added || isInCart
               ? "bg-success text-success-foreground hover:bg-success/90"
